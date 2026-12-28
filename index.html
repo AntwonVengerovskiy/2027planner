@@ -141,7 +141,7 @@ input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:va
 .wlist{max-height:230px;overflow:auto;margin-bottom:14px}.wlist div{display:grid;grid-template-columns:1fr auto 66px;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.wlist i{font-style:normal;text-align:right;color:var(--s);font-weight:600}
 .s-yes{--k:#0d8a58;--kt:#fff}.s-wait{--k:#f3c544;--kt:#2e2100}.s-no{--k:#c93b4b;--kt:#fff}.s-me{--k:#2f7be6;--kt:#fff}
 .ev{background:var(--k);color:var(--kt)}.ev.ro{cursor:pointer}.ev.s-no,.no .t>span{text-decoration:line-through}
-.ev.tiny{padding:3px 8px;line-height:17px;white-space:nowrap;text-overflow:ellipsis}.ev.tiny.l2{white-space:normal;padding:2px 8px}.ev.tiny small{display:inline;font-weight:700;margin-right:6px;opacity:1}
+.ev.tiny{padding:3px 8px;line-height:17px;white-space:nowrap;text-overflow:ellipsis}.ev.tiny.l2{white-space:normal;padding:1px 8px;line-height:18px}.ev.tiny small{display:inline;font-weight:700;margin-right:6px;opacity:1}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:-4px 0 14px}.chips button{height:38px;padding:0 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-weight:600}
 .sw{display:flex;align-items:center;gap:11px;min-height:44px;margin-bottom:13px;font-weight:600}.sw input{accent-color:#0d8a58;flex:none;padding:0;border-radius:6px}
 .leg{display:flex;gap:16px;flex-wrap:wrap;margin:0 4px 12px;font-size:13px;color:var(--mute)}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:6px}
@@ -168,9 +168,9 @@ a{color:var(--acc2)}[data-theme=light] a{color:var(--acc)}
 .dh b{display:block;font-size:22px;color:var(--ink)}.dh.cur b{color:var(--acc2)}[data-theme=light] .dh.cur b{color:var(--acc)}
 .dh .due{display:block;font-size:12px;min-height:18px}
 .scr{overflow-y:auto;max-height:calc(100dvh - 300px);min-height:420px;border-top:1px solid var(--line);position:relative}
-.hr{height:52px;font-size:12px;color:var(--mute);text-align:right;padding-right:8px;transform:translateY(-8px)}
+.hr{height:88px;font-size:12px;color:var(--mute);text-align:right;padding-right:8px;transform:translateY(-8px)}
 .hr:first-child{visibility:hidden}
-.day{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 52px)}
+.day{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 88px),repeating-linear-gradient(transparent 0 44px,color-mix(in srgb,var(--line) 45%,transparent) 44px 45px,transparent 45px 88px)}
 .day.cur{background-color:var(--glass2)}
 .ev{position:absolute;z-index:2;border-radius:10px;padding:4px 8px;font-size:13px;line-height:1.25;font-weight:600;overflow:hidden;cursor:grab;border:1px solid rgba(255,255,255,.28);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ev small{display:block;font-weight:400;font-size:12px;opacity:.92}.ev.done{opacity:.5}
@@ -606,13 +606,13 @@ function hardCard(d){
 }
 
 /* ---------- week ---------- */
-const HP=52;
+const HP=88; /* pixels per hour, tall enough for a half-hour slot to hold two lines. Keep .hr and .day in step. */
 /* Does a short one need a second line to fit its name in the column? */
 const two=e=>innerWidth>760&&(e.dur_min||60)<=45&&nameOf(e).length+6>((Math.min(1480,innerWidth)-94)/7-22)/7.3;
 const clk=m=>(Math.floor(m/60)%12||12)+":"+String(m%60).padStart(2,"0");
 /* Short appointments that clash stack full width, each with its time. Longer ones sit side by side. */
 function lay(ev){
-  let out=[],grp=[],bot=-1;const len=e=>e.dur_min||60,px=e=>Math.max(two(e)?45:28,len(e));
+  let out=[],grp=[],bot=-1;const len=e=>e.dur_min||60,px=e=>Math.max((two(e)?42:26)/HP*60,len(e));
   const close=()=>{
     if(grp.every(e=>len(e)<=45)){let b=-1;grp.forEach(e=>{const top=Math.max(e.start_min,b);b=top+px(e);out.push({e,top,c:0,n:1})})}
     else{const ends=[],o=grp.map(e=>{let c=ends.findIndex(z=>z<=e.start_min);if(c<0)c=ends.length;ends[c]=e.start_min+px(e);return{e,top:e.start_min,c}});o.forEach(q=>out.push({...q,n:ends.length}))}
@@ -631,7 +631,7 @@ function vWeek(){
   <div class="leg">${Object.keys(SAY).map(k=>`<span class="s-${k}">${SAY[k]}</span>`).join("")}</div><div class="strip g">${wd.map(d=>`<button data-a="day" data-v="${d}" class="${d===V.day?"on":""} ${d===t?"cur":""}">${DOW[dow(d)]}<b class="num">${+d.slice(8)}</b>${eventsOn(d).length?"•":"&nbsp;"}</button>`).join("")}</div>
   <div class="g cal"><div class="cols heads" style="--n:${cols.length}"><div></div>${cols.map(d=>{const k=items("todo").filter(i=>i.day===d&&!i.done).length;return`<button class="dh ${d===t?"cur":""}" data-a="goday" data-v="${d}">${DOW[dow(d)]}<b class="num">${+d.slice(8)}</b><span class="due">${allDayOn(d).length?esc(allDayOn(d)[0].title.slice(0,14)):k?k+" to-do"+(k>1?"s":""):""}</span></button>`}).join("")}</div>
   <div class="scr" data-scroll="wk"><div class="cols" style="--n:${cols.length};padding-top:10px"><div>${Array.from({length:h1-h0},(_,i)=>`<div class="hr">${tm((h0+i)*60)}</div>`).join("")}</div>
-  ${cols.map(d=>`<div class="day ${d===t?"cur":""}" data-d="${d}" style="height:${(h1-h0)*HP}px">${lay(eventsOn(d)).map(({e,top,c,n})=>{const du=e.dur_min||60,sh=du<=45,tw=sh&&two(e),k=say(e);return`<div class="ev s-${k} ${sh?tw?"tiny l2":"tiny":""} ${k!=="no"&&evDone(e,d)?"done":""} ${e.g&&!e.g.rw?"ro":""}" role="button" tabindex="0" data-e="${esc(e.id)}" data-d="${d}" title="${esc(tm(e.start_min)+" "+nameOf(e))}" aria-label="${esc(tm(e.start_min)+", "+nameOf(e)+", "+SAY[k])}" style="top:${(top/60-h0)*HP}px;height:${Math.max(tw?37:24,du/60*HP-2)}px;left:calc(${c/n*100}% + 2px);width:calc(${100/n}% - 5px)">${sh?`<small>${clk(e.start_min)}</small>${esc(nameOf(e))}`:`${esc(nameOf(e))}<small>${tm(e.start_min)}</small>`}</div>`}).join("")}${d===t&&nm>=h0*60&&nm<h1*60?`<div class="now" style="top:${(nm/60-h0)*HP}px"></div>`:""}</div>`).join("")}</div></div></div>
+  ${cols.map(d=>`<div class="day ${d===t?"cur":""}" data-d="${d}" style="height:${(h1-h0)*HP}px">${lay(eventsOn(d)).map(({e,top,c,n})=>{const du=e.dur_min||60,sh=du<=45,tw=sh&&two(e),k=say(e);return`<div class="ev s-${k} ${sh?tw?"tiny l2":"tiny":""} ${k!=="no"&&evDone(e,d)?"done":""} ${e.g&&!e.g.rw?"ro":""}" role="button" tabindex="0" data-e="${esc(e.id)}" data-d="${d}" title="${esc(tm(e.start_min)+" "+nameOf(e))}" aria-label="${esc(tm(e.start_min)+", "+nameOf(e)+", "+SAY[k])}" style="top:${(top/60-h0)*HP}px;height:${Math.max(tw?40:24,du/60*HP-2)}px;left:calc(${c/n*100}% + 2px);width:calc(${100/n}% - 5px)">${sh?`<small>${clk(e.start_min)}</small>${esc(nameOf(e))}`:`${esc(nameOf(e))}<small>${tm(e.start_min)}</small>`}</div>`}).join("")}${d===t&&nm>=h0*60&&nm<h1*60?`<div class="now" style="top:${(nm/60-h0)*HP}px"></div>`:""}</div>`).join("")}</div></div></div>
   <section class="g card" style="margin-top:14px">${hd("walk","The week in numbers")}<div class="nums">${N.map(q=>`<div><b class="num">${q[0]}</b><span class="mute">${q[1]}</span></div>`).join("")}</div></section>`;
 }
 /* drag to move: mouse drags right away, a finger holds for a moment first so scrolling still works */
