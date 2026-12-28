@@ -138,9 +138,13 @@ input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:va
 .wstat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin:14px 0}.wstat b{display:block;font-size:19px;color:var(--s,var(--ink))}
 #wch svg{width:100%;display:block;margin-top:10px;touch-action:pan-y}#wch text{font-size:12px;fill:var(--mute);font-weight:600}
 .wlist{max-height:230px;overflow:auto;margin-bottom:14px}.wlist div{display:grid;grid-template-columns:1fr auto 66px;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.wlist i{font-style:normal;text-align:right;color:var(--s);font-weight:600}
-.k-other{--k:#7a5fe0}.k-showing{--k:#0c8a83}.ev.k-other,.ev.k-showing{background:color-mix(in srgb,var(--k) 88%,var(--base))}.ev.ro{cursor:pointer}
-.leg{display:flex;gap:16px;flex-wrap:wrap;margin:0 4px 12px;font-size:13px;color:var(--mute)}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k,var(--acc));margin-right:6px}
-.tm.k-other,.tm.k-showing{border-left:3px solid var(--k);padding-left:7px}
+.s-yes{--k:#0d8a58;--kt:#fff}.s-wait{--k:#f3c544;--kt:#2e2100}.s-no{--k:#c93b4b;--kt:#fff}.s-me{--k:#2f7be6;--kt:#fff}
+.ev{background:var(--k);color:var(--kt)}.ev.ro{cursor:pointer}.ev.s-no,.no .t>span{text-decoration:line-through}
+.ev.tiny{padding:3px 8px;line-height:17px;white-space:nowrap;text-overflow:ellipsis}.ev.tiny.l2{white-space:normal;padding:2px 8px}.ev.tiny small{display:inline;font-weight:700;margin-right:6px;opacity:1}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:-4px 0 14px}.chips button{height:38px;padding:0 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-weight:600}
+.sw{display:flex;align-items:center;gap:11px;min-height:44px;margin-bottom:13px;font-weight:600}.sw input{accent-color:#0d8a58;flex:none;padding:0;border-radius:6px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;margin:0 4px 12px;font-size:13px;color:var(--mute)}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:6px}
+.tm[class*=" s-"]{border-left:4px solid var(--k);padding-left:8px;width:74px;border-radius:2px}
 .desc{white-space:pre-line;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--field);border-radius:14px;padding:12px 14px;margin-bottom:13px;font-size:14px}
 a{color:var(--acc2)}[data-theme=light] a{color:var(--acc)}
 /* spans */
@@ -161,7 +165,7 @@ a{color:var(--acc2)}[data-theme=light] a{color:var(--acc)}
 .hr:first-child{visibility:hidden}
 .day{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 52px)}
 .day.cur{background-color:var(--glass2)}
-.ev{position:absolute;z-index:2;border-radius:10px;padding:4px 8px;font-size:13px;line-height:1.25;font-weight:600;overflow:hidden;cursor:grab;background:color-mix(in srgb,var(--acc) 78%,var(--base));color:#fff;border:1px solid rgba(255,255,255,.28);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ev{position:absolute;z-index:2;border-radius:10px;padding:4px 8px;font-size:13px;line-height:1.25;font-weight:600;overflow:hidden;cursor:grab;border:1px solid rgba(255,255,255,.28);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ev small{display:block;font-weight:400;font-size:12px;opacity:.92}.ev.done{opacity:.5}
 .ev.drag{z-index:9;cursor:grabbing;box-shadow:0 12px 30px var(--drop);transform:scale(1.02)}
 .now{position:absolute;left:0;right:0;height:2px;background:var(--acc2);z-index:1;pointer-events:none}
@@ -366,12 +370,20 @@ function gload(force){
       if(!S.gc.on){const st=await cal({action:"status"});S.gc.asked=true;if(!st.on){cache();return}}
       const r=await cal({action:"list",from,to});
       if(n!==edits&&box.some(o=>o.cal))return;
-      S.gc={on:true,from,to,cals:r.cals,ev:r.events.map(e=>({id:"g:"+e.id,kind:"event",title:e.title,day:e.day,start_min:e.start_min??0,dur_min:e.dur_min??60,data:{},all:e.all,g:{cal:e.cal,id:e.id,rw:e.rw,name:e.name,kind:e.kind,note:e.note,loc:e.loc,desc:e.desc,rec:e.rec,guests:e.guests}}))};
+      S.gc={on:true,from,to,cals:r.cals,ev:r.events.map(e=>({id:"g:"+e.id,kind:"event",title:e.title,day:e.day,start_min:e.start_min??0,dur_min:e.dur_min??60,data:{},all:e.all,g:{cal:e.cal,id:e.id,rw:e.rw,name:e.name,kind:e.kind,note:e.note,loc:e.loc,desc:e.desc,rec:e.rec,guests:e.guests,say:e.say||"me",who:e.who||""}}))};
       cache();render();
     }catch(e){if(e.status===424){gcLost();render()}}
   })().finally(()=>{gBusy=null;if(gAsk){gAsk=null;gload(true)}});
 }
 const evBy=id=>S.items[id]||S.gc.ev.find(e=>e.id===id);
+/* What you told the planner about a Google appointment (client, confirmed, hidden). It stays in the planner and never goes to Google or ShowingTime. */
+const meta=g=>S.set["ev_"+g.id]||(g.rec&&S.set["ev_"+g.rec])||{};
+const setMeta=(g,p)=>setSet({["ev_"+g.id]:{...meta(g),...p}});
+const say=e=>e.g?(meta(e.g).c===true?"yes":meta(e.g).c===false&&e.g.say==="yes"?"me":e.g.say||"me"):e.data?.ok?"yes":"me";
+const client=g=>meta(g).n??g.who??"";
+const nameOf=e=>e.g?.kind==="showing"?"Showing "+(client(e.g)||e.title):e.title;
+const SAY={yes:"Confirmed",wait:"Pending",no:"Declined",me:"Personal"};
+const place=e=>{if(!e.g)return"";const p=(e.g.loc||"").split(",").map(q=>q.trim()).filter(Boolean),z=(p[2]||"").replace(/\s*\d{5}(-\d+)?$/,"");const w=e.g.kind==="showing"?(client(e.g)?p.slice(0,2).join(", "):[p[1],z].filter(Boolean).join(", ")):p.slice(0,2).join(", ");return[w,["wait","no"].includes(say(e))?SAY[say(e)]:""].filter(Boolean).join(" · ")};
 const evBody=e=>({title:e.title,day:e.day,start_min:e.start_min,dur_min:e.dur_min||60,...(e.data?.rep?{rep:e.data.rep}:{})});
 const gq=body=>queue({cal:true,body});
 /* Adds or changes an appointment wherever it belongs: Google once connected, the planner if not. */
@@ -402,8 +414,8 @@ async function gFinish(){
 
 /* ---------- rules ---------- */
 const occurs=(e,d)=>e.data?.rep?(e.data.rep.includes(dow(d))&&d>=e.day&&!(e.data.skip||[]).includes(d)):e.day===d;
-const eventsOn=d=>[...items("event").filter(e=>occurs(e,d)),...S.gc.ev.filter(e=>e.day===d&&!e.all)].sort((a,b)=>a.start_min-b.start_min);
-const allDayOn=d=>S.gc.ev.filter(e=>e.day===d&&e.all);
+const eventsOn=d=>[...items("event").filter(e=>occurs(e,d)),...S.gc.ev.filter(e=>e.day===d&&!e.all&&!meta(e.g).h)].sort((a,b)=>a.start_min-b.start_min);
+const allDayOn=d=>S.gc.ev.filter(e=>e.day===d&&e.all&&!meta(e.g).h);
 /* Google appointments tick themselves off once they're over */
 const over=(e,d)=>d<today()||(d===today()&&e.start_min+(e.dur_min||60)<=new Date().getHours()*60+new Date().getMinutes());
 const evDone=(e,d)=>day(d)["e_"+e.id]??(e.g?over(e,d):false);
@@ -479,10 +491,10 @@ function vToday(){
   const dump=`<section class="g card s4 dumpc">${hd("head","Clear your head","<span>one thought per line</span>")}<textarea id="dump" data-keep rows="4" style="flex:1" placeholder="showing 45 Main St tue 4pm&#10;gym every mon wed fri 7am&#10;order business cards" aria-label="Clear your head"></textarea><div class="inl" style="margin-top:10px"><span class="mute small" style="flex:1">Sorts into calendar, to-dos and habits</span><button class="btn sm" data-a="sort">Sort it</button></div></section>`;
   const t3=[0,1,2].map(i=>(x.top3||[])[i]||{t:"",d:false});
   const top3=`<section class="g card s3 t3c top3">${hd("star","Top 3",`<span>${t3.filter(t=>t.d&&t.t).length}/3</span>`)}${t3.map((t,i)=>`<div class="row ${t.d?"done":""}">${ck(t.d,"t3",i,t.t||"Priority "+(i+1))}<input id="t3_${i}" data-c="t3" data-v="${i}" value="${esc(t.t)}" placeholder="${["What matters most?","Then what?","And one more"][i]}" aria-label="Priority ${i+1}"></div>`).join("")}</section>`;
-  const ev=eventsOn(d),ad=allDayOn(d),td=items("todo").filter(t=>t.day===d);
-  const plan=`<section class="g card s4 tall planc">${hd("week",isT?"Today's plan":"Plan for "+rel(d),`<span>${ev.filter(e=>evDone(e,d)).length+td.filter(t=>t.done).length} of ${ev.length+td.length}</span>`)}
-  ${ad.map(e=>`<div class="row"><span class="tm k-${e.g.kind}">All day</span><button class="t" data-a="ev" data-v="${esc(e.id)}|${d}"><span>${esc(e.title)}</span></button></div>`).join("")}${ev.length+td.length+ad.length?"":`<p class="empty">Nothing planned yet. Try "showing 45 Main St 4pm" below.</p>`}
-  ${ev.map(e=>`<div class="row ${evDone(e,d)?"done":""}"><button class="tm ${e.g?"k-"+e.g.kind:""}" data-a="ev" data-v="${esc(e.id)}|${d}">${tm(e.start_min)}</button><button class="t" data-a="ev" data-v="${esc(e.id)}|${d}"><span>${esc(e.title)}</span>${e.data.rep?`<small>${repTxt(e.data.rep)}</small>`:e.g&&(e.g.note||e.g.kind!=="main")?`<small>${esc(e.g.note||e.g.name)}</small>`:""}</button>${ck(evDone(e,d),"evck",e.id,e.title)}</div>`).join("")}
+  const ev=eventsOn(d),live=ev.filter(e=>say(e)!=="no"),ad=allDayOn(d),td=items("todo").filter(t=>t.day===d);
+  const plan=`<section class="g card s4 tall planc">${hd("week",isT?"Today's plan":"Plan for "+rel(d),`<span>${live.filter(e=>evDone(e,d)).length+td.filter(t=>t.done).length} of ${live.length+td.length}</span>`)}
+  ${ad.map(e=>`<div class="row"><span class="tm s-${say(e)}">All day</span><button class="t" data-a="ev" data-v="${esc(e.id)}|${d}"><span>${esc(e.title)}</span></button></div>`).join("")}${ev.length+td.length+ad.length?"":`<p class="empty">Nothing planned yet. Try "showing 45 Main St 4pm" below.</p>`}
+  ${ev.map(e=>`<div class="row ${say(e)==="no"?"no":evDone(e,d)?"done":""}"><button class="tm s-${say(e)}" data-a="ev" data-v="${esc(e.id)}|${d}">${tm(e.start_min)}</button><button class="t" data-a="ev" data-v="${esc(e.id)}|${d}"><span>${esc(nameOf(e))}</span>${e.data.rep?`<small>${repTxt(e.data.rep)}</small>`:place(e)?`<small>${esc(place(e))}</small>`:""}</button>${say(e)==="no"?"":ck(evDone(e,d),"evck",e.id,nameOf(e))}</div>`).join("")}
   ${td.map(t=>`<div class="row ${t.done?"done":""}"><span class="tm">To-do</span><button class="t" data-a="todo" data-v="${t.id}"><span>${esc(t.title)}</span></button>${ck(t.done,"tdck",t.id,t.title)}</div>`).join("")}
   <form class="add" data-s="plan"><input id="planadd" data-keep placeholder="Add anything, with a time if it has one" aria-label="Add to plan" enterkeyhint="done"></form></section>`;
   const H=hardOn(d),oz=x.water||0;
@@ -565,8 +577,18 @@ function hardCard(d){
 
 /* ---------- week ---------- */
 const HP=52;
-function lay(ev){let ends=[],out=[],grp=[],gEnd=-1;const close=()=>{grp.forEach(o=>o.n=ends.length);grp=[];ends=[]};
-  ev.forEach(e=>{const en=e.start_min+Math.max(30,e.dur_min||60);if(e.start_min>=gEnd)close();let c=ends.findIndex(z=>z<=e.start_min);if(c<0)c=ends.length;ends[c]=en;gEnd=Math.max(gEnd,en);const o={e,c,n:1};grp.push(o);out.push(o)});close();return out}
+/* Does a short one need a second line to fit its name in the column? */
+const two=e=>innerWidth>760&&(e.dur_min||60)<=45&&nameOf(e).length+6>((Math.min(1480,innerWidth)-94)/7-22)/7.3;
+const clk=m=>(Math.floor(m/60)%12||12)+":"+String(m%60).padStart(2,"0");
+/* Short appointments that clash stack full width, each with its time. Longer ones sit side by side. */
+function lay(ev){
+  let out=[],grp=[],bot=-1;const len=e=>e.dur_min||60,px=e=>Math.max(two(e)?45:28,len(e));
+  const close=()=>{
+    if(grp.every(e=>len(e)<=45)){let b=-1;grp.forEach(e=>{const top=Math.max(e.start_min,b);b=top+px(e);out.push({e,top,c:0,n:1})})}
+    else{const ends=[],o=grp.map(e=>{let c=ends.findIndex(z=>z<=e.start_min);if(c<0)c=ends.length;ends[c]=e.start_min+px(e);return{e,top:e.start_min,c}});o.forEach(q=>out.push({...q,n:ends.length}))}
+    grp=[];bot=-1};
+  ev.forEach(e=>{if(grp.length&&e.start_min>=bot)close();const seq=Math.max(e.start_min,bot)+px(e);bot=len(e)<=45&&grp.every(q=>len(q)<=45)?seq:Math.max(bot,e.start_min+px(e));grp.push(e)});
+  if(grp.length)close();return out}
 function vWeek(){
   const wd=weekDays(V.day),ph=innerWidth<=760,cols=ph?[V.day]:wd,all=wd.flatMap(eventsOn);
   const h0=Math.min(6,...all.map(e=>Math.floor(e.start_min/60))),h1=Math.max(22,...all.map(e=>Math.min(24,Math.ceil((e.start_min+(e.dur_min||60))/60))));V.h0=h0;V.h1=h1;V.e0=Math.min(8,...all.map(e=>Math.floor(e.start_min/60)));
@@ -574,12 +596,12 @@ function vWeek(){
   const hdr=wd[0].slice(5,7)===wd[6].slice(5,7)?`${nice(wd[0])}–${+wd[6].slice(8)}`:`${nice(wd[0])} – ${nice(wd[6])}`;
   const dc=wd.reduce((a,d)=>{const x=day(d);a.g+=x.gym?1:0;a.p+=x.pages||0;if(x.steps)a.s.push(x.steps);if(d<=t)a.sc.push(score(d));return a},{g:0,p:0,s:[],sc:[]});
   const tds=items("todo").filter(i=>i.done&&i.done_at&&wd.includes(iso(new Date(i.done_at)))).length;
-  const N=[[all.length,"appointments"],[tds,"to-dos done"],[dc.s.length?Math.round(avg(dc.s)).toLocaleString():"–","avg steps"],[dc.g,"gym days"],[dc.p,"pages read"],[dc.sc.length?Math.round(avg(dc.sc))+"%":"–","of plans done"]];
+  const ok=all.filter(e=>say(e)==="yes").length,N=[[ok,ok===1?"confirmed appt":"confirmed appts"],[tds,"to-dos done"],[dc.s.length?Math.round(avg(dc.s)).toLocaleString():"–","avg steps"],[dc.g,"gym days"],[dc.p,"pages read"],[dc.sc.length?Math.round(avg(dc.sc))+"%":"–","of plans done"]];
   return`<div class="wkhd"><h1>${hdr}</h1>${wd.includes(t)?"":`<button class="btn q sm" data-a="day" data-v="${t}">This week</button>`}<button class="ib g" data-a="day" data-v="${plus(V.day,-7)}" aria-label="Previous week">${I("l")}</button><button class="ib g" data-a="day" data-v="${plus(V.day,7)}" aria-label="Next week">${I("r")}</button><button class="btn" data-a="newev" data-v="${V.day}|600">${I("plus")}Add</button></div>
-  ${S.gc.on&&S.gc.cals.length>1?`<div class="leg">${S.gc.cals.map(c=>`<span class="k-${c.kind}">${esc(c.name)}</span>`).join("")}</div>`:""}<div class="strip g">${wd.map(d=>`<button data-a="day" data-v="${d}" class="${d===V.day?"on":""} ${d===t?"cur":""}">${DOW[dow(d)]}<b class="num">${+d.slice(8)}</b>${eventsOn(d).length?"•":"&nbsp;"}</button>`).join("")}</div>
+  <div class="leg">${Object.keys(SAY).map(k=>`<span class="s-${k}">${SAY[k]}</span>`).join("")}</div><div class="strip g">${wd.map(d=>`<button data-a="day" data-v="${d}" class="${d===V.day?"on":""} ${d===t?"cur":""}">${DOW[dow(d)]}<b class="num">${+d.slice(8)}</b>${eventsOn(d).length?"•":"&nbsp;"}</button>`).join("")}</div>
   <div class="g cal"><div class="cols heads" style="--n:${cols.length}"><div></div>${cols.map(d=>{const k=items("todo").filter(i=>i.day===d&&!i.done).length;return`<button class="dh ${d===t?"cur":""}" data-a="goday" data-v="${d}">${DOW[dow(d)]}<b class="num">${+d.slice(8)}</b><span class="due">${allDayOn(d).length?esc(allDayOn(d)[0].title.slice(0,14)):k?k+" to-do"+(k>1?"s":""):""}</span></button>`}).join("")}</div>
   <div class="scr" data-scroll="wk"><div class="cols" style="--n:${cols.length};padding-top:10px"><div>${Array.from({length:h1-h0},(_,i)=>`<div class="hr">${tm((h0+i)*60)}</div>`).join("")}</div>
-  ${cols.map(d=>`<div class="day ${d===t?"cur":""}" data-d="${d}" style="height:${(h1-h0)*HP}px">${lay(eventsOn(d)).map(({e,c,n})=>{const du=e.dur_min||60;return`<div class="ev ${evDone(e,d)?"done":""} ${e.g?"k-"+e.g.kind+(e.g.rw?"":" ro"):""}" role="button" tabindex="0" data-e="${esc(e.id)}" data-d="${d}" style="top:${(e.start_min/60-h0)*HP}px;height:${Math.max(24,du/60*HP-2)}px;left:calc(${c/n*100}% + 2px);width:calc(${100/n}% - 5px)">${esc(e.title)}${du>=45?`<small>${tm(e.start_min)}</small>`:""}</div>`}).join("")}${d===t&&nm>=h0*60&&nm<h1*60?`<div class="now" style="top:${(nm/60-h0)*HP}px"></div>`:""}</div>`).join("")}</div></div></div>
+  ${cols.map(d=>`<div class="day ${d===t?"cur":""}" data-d="${d}" style="height:${(h1-h0)*HP}px">${lay(eventsOn(d)).map(({e,top,c,n})=>{const du=e.dur_min||60,sh=du<=45,tw=sh&&two(e),k=say(e);return`<div class="ev s-${k} ${sh?tw?"tiny l2":"tiny":""} ${k!=="no"&&evDone(e,d)?"done":""} ${e.g&&!e.g.rw?"ro":""}" role="button" tabindex="0" data-e="${esc(e.id)}" data-d="${d}" title="${esc(tm(e.start_min)+" "+nameOf(e))}" aria-label="${esc(tm(e.start_min)+", "+nameOf(e)+", "+SAY[k])}" style="top:${(top/60-h0)*HP}px;height:${Math.max(tw?37:24,du/60*HP-2)}px;left:calc(${c/n*100}% + 2px);width:calc(${100/n}% - 5px)">${sh?`<small>${clk(e.start_min)}</small>${esc(nameOf(e))}`:`${esc(nameOf(e))}<small>${tm(e.start_min)}</small>`}</div>`}).join("")}${d===t&&nm>=h0*60&&nm<h1*60?`<div class="now" style="top:${(nm/60-h0)*HP}px"></div>`:""}</div>`).join("")}</div></div></div>
   <section class="g card" style="margin-top:14px">${hd("walk","The week in numbers")}<div class="nums">${N.map(q=>`<div><b class="num">${q[0]}</b><span class="mute">${q[1]}</span></div>`).join("")}</div></section>`;
 }
 /* drag to move: mouse drags right away, a finger holds for a moment first so scrolling still works */
@@ -592,7 +614,7 @@ document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.pid)ret
   if(!drag.on){if(drag.touch){if(far>9){clearTimeout(drag.t);drag=null}return}if(far<5)return;drag.on=true;drag.el.classList.add("drag")}
   const cols=[...document.querySelectorAll(".day")],col=cols.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right})||drag.col,r=col.getBoundingClientRect(),it=evBy(drag.id),du=it?.dur_min||60;
   let m=Math.round(((e.clientY-drag.dy-r.top)/HP+V.h0)*4)*15;m=Math.max(V.h0*60,Math.min(V.h1*60-Math.min(du,60),m,1440-du));
-  if(col!==drag.el.parentElement)col.append(drag.el);drag.el.style.left="2px";drag.el.style.width="calc(100% - 5px)";drag.el.style.top=(m/60-V.h0)*HP+"px";const sm=drag.el.querySelector("small");if(sm)sm.textContent=tm(m);drag.m=m;drag.nd=col.dataset.d});
+  if(col!==drag.el.parentElement)col.append(drag.el);drag.el.style.left="2px";drag.el.style.width="calc(100% - 5px)";drag.el.style.top=(m/60-V.h0)*HP+"px";const sm=drag.el.querySelector("small");if(sm)sm.textContent=drag.el.classList.contains("tiny")?clk(m):tm(m);drag.m=m;drag.nd=col.dataset.d});
 document.addEventListener("touchmove",e=>{if(drag?.on)e.preventDefault()},{passive:false});
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".ev"))e.preventDefault()});
 const endDrag=e=>{if(!drag||(e.pointerId!==drag.pid))return;const g=drag;drag=null;clearTimeout(g.t);if(!g.on)return;justDragged=Date.now();
@@ -731,10 +753,16 @@ const links=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,)]/g,u=>`<a href="${u}" 
 function evSheet(id,d,min){
   const o=id&&evBy(id),e=o||{title:"",day:d,start_min:min??600,dur_min:60,data:{}},r=!!e.data.rep,g0=e.g;if(id&&!o)return;
   const info=g0?`<p class="mute" style="margin-bottom:12px">${esc(g0.name)}${g0.note?" · "+esc(g0.note):""}${g0.rec?" · repeats":""}</p>${g0.loc?`<p style="margin-bottom:12px"><a href="https://maps.apple.com/?q=${encodeURIComponent(g0.loc)}" target="_blank" rel="noopener">${esc(g0.loc)}</a></p>`:""}${g0.desc?`<div class="desc">${links(g0.desc)}</div>`:""}`:"";
-  if(g0&&!g0.rw){sheet(e.title,`<p style="font-weight:700;font-size:17px;margin-bottom:6px">${rel(e.day)}, ${e.all?"all day":tm(e.start_min)+" to "+tm(e.start_min+e.dur_min)}</p>${info}<p class="mute small">${g0.kind==="showing"?"This comes from ShowingTime, so change it there.":"Change this one in Google Calendar."}</p>`);return}
-  sheet(o?"Edit appointment":"New appointment",`${info}<label class="f"><span>What</span><input name="t" value="${esc(e.title)}" placeholder="Showing at 45 Main St"></label><div class="three"><label class="f"><span>${r?"Starting":"Day"}</span><input type="date" name="d" value="${e.day}"></label><label class="f"><span>Start</span><input type="time" name="a" value="${hhmm(e.start_min)}"></label><label class="f"><span>End</span><input type="time" name="b" value="${hhmm(Math.min(1439,e.start_min+(e.dur_min||60)))}"></label></div>${g0?`${g0.rec?`<p class="mute small" style="margin-bottom:12px">Changes here only affect this day.</p><button type="button" class="btn q" id="gser" style="width:100%;margin-bottom:13px">Delete every repeat</button>`:""}${g0.guests?`<p class="mute small" style="margin-bottom:12px">Guests won't get an email about changes you make here.</p>`:""}`:`<div class="f"><span>Repeat every week on</span>${dayBtns(e.data.rep)}</div>`}${r?`<button type="button" class="btn q" id="skip" style="width:100%;margin-bottom:13px">Skip just ${rel(d)}</button>`:""}`,f=>{
+  if(g0&&!g0.rw){
+    const st=g0.kind==="showing",cl=client(g0),old=st?[...new Set([...S.gc.ev.filter(q=>q.g.kind==="showing").map(q=>client(q.g)),...Object.keys(S.set).filter(k=>k.startsWith("ev_")).map(k=>S.set[k]?.n)].filter(n=>n&&n!==cl))].slice(0,8):[];
+    sheet(nameOf(e),`<p style="font-weight:700;font-size:17px;margin-bottom:6px">${rel(e.day)}, ${e.all?"all day":tm(e.start_min)+" to "+tm(e.start_min+e.dur_min)}</p>${st?`<label class="f" style="margin-top:12px"><span>Client</span><input name="n" value="${esc(cl)}" placeholder="Who's it for?" autocomplete="off"></label>${old.length?`<div class="chips">${old.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}`:""}${info}<p class="mute small" style="margin-bottom:13px">${st?"The client's name stays in your planner. To move or cancel a showing, use ShowingTime.":"To change this one, use Google Calendar."}</p><button type="button" class="btn q" id="hideit" style="width:100%;margin-bottom:13px">Not mine, hide it</button>`,st?f=>{setMeta(g0,{n:f.elements.n.value.trim()})}:null);
+    $("#hideit").onclick=()=>{closeSheet();setMeta(g0,{h:true});toast("Hidden from your planner",()=>setMeta(g0,{h:false}))};
+    $("#sheet").querySelectorAll("[data-n]").forEach(b=>{if(b.closest(".chips"))b.onclick=()=>$("#sheet form").elements.n.value=b.dataset.n});return}
+  sheet(o?"Edit appointment":"New appointment",`${info}<label class="f"><span>What</span><input name="t" value="${esc(e.title)}" placeholder="Showing at 45 Main St"></label><div class="three"><label class="f"><span>${r?"Starting":"Day"}</span><input type="date" name="d" value="${e.day}"></label><label class="f"><span>Start</span><input type="time" name="a" value="${hhmm(e.start_min)}"></label><label class="f"><span>End</span><input type="time" name="b" value="${hhmm(Math.min(1439,e.start_min+(e.dur_min||60)))}"></label></div>${g0?`${g0.rec?`<p class="mute small" style="margin-bottom:12px">Changes here only affect this day.</p><button type="button" class="btn q" id="gser" style="width:100%;margin-bottom:13px">Delete every repeat</button>`:""}${g0.guests?`<p class="mute small" style="margin-bottom:12px">Guests won't get an email about changes you make here.</p>`:""}`:`<div class="f"><span>Repeat every week on</span>${dayBtns(e.data.rep)}</div>`}<label class="sw"><input type="checkbox" name="ok" ${say(e)==="yes"?"checked":""}>Confirmed appointment</label>${r?`<button type="button" class="btn q" id="skip" style="width:100%;margin-bottom:13px">Skip just ${rel(d)}</button>`:""}`,f=>{
     const g=k=>f.elements[k].value,m=v=>{const[h,i]=v.split(":").map(Number);return h*60+i};if(!g("t").trim())throw new Error("Give it a name first.");if(!g("d")||!g("a")||!g("b"))throw new Error("Pick a day, start and end.");
-    const a=m(g("a")),b=m(g("b"));if(b-a<5)throw new Error("The end has to be after the start.");const rp=getDays(f),data={...e.data};delete data.rep;if(rp.length)data.rep=rp;putEvent({...e,kind:"event",title:g("t").trim(),day:g("d"),start_min:a,dur_min:b-a,data})},
+    const a=m(g("a")),b=m(g("b"));if(b-a<5)throw new Error("The end has to be after the start.");const rp=getDays(f),data={...e.data};delete data.rep;if(rp.length)data.rep=rp;
+    const yes=f.elements.ok.checked,was=say(e)==="yes",n={...e,kind:"event",title:g("t").trim(),day:g("d"),start_min:a,dur_min:b-a,data};if(!g0&&!(S.gc.on&&!o)){data.ok=yes;putEvent(n);return}
+    const x=g0&&n.title===e.title&&n.day===e.day&&a===e.start_min&&n.dur_min===e.dur_min?e:putEvent(n);if(yes!==was)setMeta(x.g,{c:yes})},
     o&&(()=>dropEvent(id)),r?"Delete every repeat of this?":"");
   const gs=$("#gser");if(gs){let sure=false;gs.onclick=()=>{if(!sure){sure=true;gs.textContent="Yes, delete every repeat";return}dropEvent(id,false,true);closeSheet()}}
   const s=$("#skip");if(s)s.onclick=()=>{saveItem({...o,data:{...o.data,skip:[...(o.data.skip||[]),d]}});closeSheet()};
@@ -744,16 +772,17 @@ function habitSheet(id){const o=S.items[id];sheet(o?"Edit habit":"New habit",`<l
 function goalSheet(id){const o=S.items[id],g=o?.data||{};sheet(o?"Update goal":"New goal",`<label class="f"><span>Goal</span><input name="t" value="${esc(o?.title)}" placeholder="What are you going for?"></label><div class="seg f" id="gm"><button type="button" aria-pressed="${g.money!==false}">Dollars</button><button type="button" aria-pressed="${g.money===false}">Just a number</button></div><div class="two"><label class="f"><span>So far</span><input name="n" inputmode="decimal" value="${g.now?g.now.toLocaleString():""}" placeholder="0"></label><label class="f"><span>Target</span><input name="g" inputmode="decimal" value="${g.target?g.target.toLocaleString():""}" placeholder="0"></label></div><label class="f"><span>By when (optional)</span><input type="date" name="d" value="${o?.day||""}"></label>`,f=>{const t=f.elements.t.value.trim(),tg=num(f.elements.g.value);if(!t)throw new Error("It needs a name.");if(tg<=0)throw new Error("Set a target number.");saveItem({...o,kind:"goal",title:t,day:f.elements.d.value||null,data:{...g,now:num(f.elements.n.value),target:tg,money:$("#gm button").getAttribute("aria-pressed")==="true"}})},o&&(()=>delItem(id)),"Delete this goal?");
   $("#gm").onclick=e=>{const b=e.target.closest("button");if(b)document.querySelectorAll("#gm button").forEach(q=>q.setAttribute("aria-pressed",q===b))}}
 function settings(){
-  const s=S.set,th=LS.get("p27_themev","auto"),h=s.hard?.start;
+  const s=S.set,th=LS.get("p27_themev","auto"),h=s.hard?.start,hid=Object.keys(s).filter(k=>k.startsWith("ev_")&&s[k]?.h);
   sheet("Settings",`<label class="f"><span>Your name</span><input name="name" value="${esc(s.name)}"></label><div class="three"><label class="f"><span>Daily steps</span><input name="steps" inputmode="numeric" value="${(s.stepsGoal||1e4).toLocaleString()}"></label><label class="f"><span>Gym days, min</span><input name="g1" inputmode="numeric" value="${s.gymMin||4}"></label><label class="f"><span>Gym days, max</span><input name="g2" inputmode="numeric" value="${s.gymMax||5}"></label></div>
   <div class="f"><span>Look on this device</span><div class="seg" id="th">${[["auto","Match device"],["light","Light"],["dark","Dark"]].map(q=>`<button type="button" data-t="${q[0]}" aria-pressed="${th===q[0]}">${q[1]}</button>`).join("")}</div></div>
   <div class="sec"><h3>75 Hard</h3>${h?`<p class="mute" style="margin-bottom:12px">Day 1 ${h>today()?"is":"was"} ${nice(h)}.</p><div class="inl" style="margin-bottom:16px"><button type="button" class="btn q" id="hre">Restart today</button><button type="button" class="btn q" id="hend">Turn off</button></div>`:`<p class="mute" style="margin-bottom:12px">Turns on the six daily tasks, 128 oz of water, 10 pages and the 75-day grid. Pick Day 1 and go.</p><div class="inl" style="margin-bottom:16px"><input type="date" id="hd" value="${today()}" aria-label="Day 1"><button type="button" class="btn" id="hgo">Start 75 Hard</button></div>`}</div>
   <div class="sec"><h3>Google Calendar</h3><p class="mute" id="gct" style="margin-bottom:12px">Checking…</p><button type="button" class="btn q" id="gcb" style="margin-bottom:16px" disabled>Connect Google Calendar</button></div>
-  <div class="sec"><h3>Apple Health</h3><p class="mute" id="hk" style="margin-bottom:12px">Checking…</p><div id="hkout"></div><button type="button" class="btn q" id="hkb" style="margin-bottom:16px" disabled>Get my key</button></div>
+  ${hid.length?`<div class="sec"><h3>Hidden appointments</h3><p class="mute" style="margin-bottom:12px">${hid.length} hidden from your planner.</p><button type="button" class="btn q" id="unhide" style="margin-bottom:16px">Show ${hid.length===1?"it":"them"} again</button></div>`:""}<div class="sec"><h3>Apple Health</h3><p class="mute" id="hk" style="margin-bottom:12px">Checking…</p><div id="hkout"></div><button type="button" class="btn q" id="hkb" style="margin-bottom:16px" disabled>Get my key</button></div>
   <div class="sec" style="margin-bottom:16px"><div class="inl"><span class="mute" style="flex:1;overflow-wrap:anywhere">${esc(session?.email||"")}</span><button type="button" class="btn q sm" id="out">Sign out</button></div></div>`,f=>{const g=k=>num(f.elements[k].value),a=Math.max(1,Math.min(7,g("g1")||4));setSet({name:f.elements.name.value.trim(),stepsGoal:Math.max(500,g("steps")||1e4),gymMin:a,gymMax:Math.max(a,Math.min(7,g("g2")||5))})});
   $("#th").onclick=e=>{const b=e.target.closest("button");if(!b)return;LS.set("p27_themev",b.dataset.t);try{localStorage.setItem("p27_theme",b.dataset.t)}catch(q){}document.querySelectorAll("#th button").forEach(q=>q.setAttribute("aria-pressed",q===b));theme()};
   const go=d=>{if(!d)return;V.view="today";V.day=today();closeSheet();setSet({hard:{start:d}});scrollTo(0,0)};
   if($("#hgo"))$("#hgo").onclick=()=>go($("#hd").value);if($("#hre"))$("#hre").onclick=()=>go(today());if($("#hend"))$("#hend").onclick=()=>{closeSheet();setSet({hard:null})};
+  if($("#unhide"))$("#unhide").onclick=()=>{closeSheet();setSet(Object.fromEntries(hid.map(k=>[k,{...S.set[k],h:false}])))};
   healthKey();googleBox();
   let sure=false;$("#out").onclick=async()=>{await flush();if(box.length&&!sure){sure=true;$("#out").textContent="Unsaved changes. Sign out anyway?";return}
     fetch(SB_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+session?.access_token}}).catch(()=>{});setSession(null);S=blank();box=[];LS.del("p27_cache");LS.del("p27_queue");V.loaded=false;closeSheet();render()};
