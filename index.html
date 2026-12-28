@@ -29,6 +29,7 @@
   --acc:#1767dc;--acc2:#1f9fe0;--onacc:#fff;--drop:rgba(28,74,140,.16);--sheet:rgba(240,247,255,.92);
   --field:rgba(255,255,255,.62);--ok:#0b7d57;--warn:#a25b00;--lis:#5b43c4;--red:#c22c36;
   --base:#dbe8f8;--o1:#8dbbf6;--o2:#a4e0f5;--o3:#b3c3fa;--o4:#c4dcf8;color-scheme:light}
+[hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--base)}
 body{font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);min-height:100dvh;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -182,6 +183,9 @@ a{color:var(--acc2)}[data-theme=light] a{color:var(--acc)}
 .pill{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);white-space:nowrap}
 .Pending{--c:var(--warn)}.Acceptance{--c:var(--ok)}.Closed{--c:var(--acc2)}.Listed{--c:var(--lis)}[data-theme=light] .Closed{--c:var(--acc)}
 .deal{padding:9px 6px;border-top:1px solid var(--line);border-radius:0}.deal .t{font-weight:600}
+.cd .cdn{width:58px;flex:none;text-align:center;line-height:1.05;color:var(--acc)}.cdn b{display:block;font-size:20px}.cdn small{font-size:12px}.cdn.late{color:var(--warn)}.cd .cdn svg{display:block;margin:auto}
+.pl{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+.nx{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .src{display:grid;grid-template-columns:92px 1fr 74px;gap:10px;align-items:center;min-height:40px}
 .src span:last-child{text-align:right;font-weight:600}
 .seg{display:flex;gap:4px;padding:4px;background:var(--field);border-radius:14px;border:1px solid var(--line)}
@@ -507,6 +511,7 @@ const usd=n=>"$"+Math.round(+n||0).toLocaleString("en-US"),kd=n=>Math.abs(n)>=1e
 const L7=()=>["M","T","W","T","F","S","S"];
 
 /* ---------- today ---------- */
+function nextClose(){const d=pendings().find(closeBy);if(!d)return"";const c=closeBy(d),u=until(c);return`<button class="nx" data-a="closeby" data-v="${d.id}"><span class="mute">Next closing</span><b>${esc(d.address)}</b><span>${u.n==="Today"?"Today":u.late?`<span style="color:var(--warn)">${u.n} ${u.l}</span>`:"in "+u.n+" "+u.l}</span><b class="num">${usd(d.total)}</b></button>`}
 function vToday(){
   const d=V.day,x=day(d),dt=D(d),isT=d===today(),sc=score(d),hr=new Date().getHours(),name=S.set.name?", "+esc(S.set.name):"";
   const yd=diff(YEAR+"-01-01",d)+1,len=diff(YEAR+"-01-01",YEAR+1+"-01-01");
@@ -538,7 +543,7 @@ function vToday(){
   const gym=`<section class="g card s5 gc">${hd("gym","Gym this week",`<span>${gd>=gmin?"Goal hit":gmin-gd+" to go"}</span>`)}<div class="num big" style="margin-bottom:12px">${gd}<small>of ${gmin===gmax?gmin:gmin+"–"+gmax}</small></div><div class="gym">${wd.map((q,i)=>`<button data-a="gym" data-v="${q}" class="${day(q).gym?"on":""} ${q===d?"cur":""}" aria-pressed="${!!day(q).gym}" aria-label="Gym ${rel(q)}">${L7()[i]}${day(q).gym?I("ok"):""}</button>`).join("")}</div></section>`;
   const pg=x.pages||0,rs=streak(q=>(day(q).pages||0)>0);
   const read=`<section class="g card s3 rc">${hd("book","Reading",rs>1?`<span>${rs} days</span>`:"")}<input id="book" data-c="book" value="${esc(S.set.book)}" placeholder="Current book" aria-label="Current book"><div class="num big" style="margin:14px 0 9px">${pg}<small>${H?"/ 10 ":""}pages</small></div><div class="pms" style="margin-top:auto"><button class="pm" data-a="pages" data-v="-1" aria-label="One less page">−</button><button class="pm" data-a="pages" data-v="1">+1</button><button class="pm on" data-a="pages" data-v="5">+5</button></div></section>`;
-  const q=dealNums(YEAR),deal=`<section class="g card s12 dc">${hd("deals",YEAR+" deals")}<button data-a="view" data-v="deals" class="dstrip"><span><b class="num big">${kd(q.closed)}</b><span class="mute"> closed</span></span>${q.goal?`<span class="bar" style="width:100%;display:block"><i class="p" style="--v:${Math.min(100,(q.closed+q.pend)/q.goal*100)}"></i><i ${an("dinc",q.closed/q.goal*100)}></i></span>`:""}<span class="mute">${usd(q.pend)} pending${q.goal?" · "+kd(q.goal)+" goal":""}</span><span><b>${q.n} closed, ${q.np} under contract</b>${q.dg?`<span class="mute"> of ${q.dg} deals</span>`:""}</span></button></section>`;
+  const q=dealNums(YEAR),deal=`<section class="g card s12 dc">${hd("deals",YEAR+" deals")}<button data-a="view" data-v="deals" class="dstrip"><span><b class="num big">${kd(q.closed)}</b><span class="mute"> closed</span></span>${q.goal?`<span class="bar" style="width:100%;display:block"><i class="p" style="--v:${Math.min(100,(q.closed+q.pend)/q.goal*100)}"></i><i ${an("dinc",q.closed/q.goal*100)}></i></span>`:""}<span class="mute">${usd(q.pend)} pending${q.goal?" · "+kd(q.goal)+" goal":""}</span><span><b>${q.n} closed, ${q.np} under contract</b>${q.dg?`<span class="mute"> of ${q.dg} deals</span>`:""}</span></button>${nextClose()}</section>`;
   return`<div class="grid ${H?"":"nowater"} ${isT&&(S.fub.on||S.fub.err)?"":"nofub"}">${hero}${dump}${top3}${isT?checkIn():""}${hardCard(d)}${plan}${water}${steps}${weight}${gym}${read}${isT?fubCard():""}${hab}${deal}</div>`;
 }
 /* Only finished days count, so you're never "behind" at breakfast. Days with no number are skipped. */
@@ -656,6 +661,34 @@ function dealNums(y){const a=S.deals.filter(d=>+d.year===y&&d.status!=="Listed")
   return{goal:goalOf(y,"income"),dg:sm(S.goals.filter(g=>+g.year===y&&g.kind==="source"),g=>g.target),closed:sm(c,d=>d.total),pend:sm(a.filter(d=>d.status!=="Closed"),d=>d.total),n:c.filter(sale).length,np:a.filter(d=>d.status!=="Closed"&&sale(d)).length}}
 const pd=s=>{const p=String(s||"").replace(/[-.]/g,"/").split("/");if(p.length!==3)return"";const y=p[2].length===2?"20"+p[2]:p[2],r=y+"-"+p[0].padStart(2,"0")+"-"+p[1].padStart(2,"0");return/^\d{4}-\d\d-\d\d$/.test(r)?r:""},toMDY=i=>i?i.slice(5,7)+"/"+i.slice(8)+"/"+i.slice(2,4):"";
 const keyD=d=>pd(d.status==="Closed"?d.close_date:d.status==="Listed"?d.list_date:d.pending_date)||pd(d.close_date)||pd(d.pending_date)||pd(d.list_date);
+/* Expected closing dates are the planner's own note. The tracker's close date stays empty until the deal really closes. */
+const closeBy=d=>S.set["cl_"+d.id]||pd(d.close_date);
+const pendings=()=>S.deals.filter(d=>["Pending","Acceptance"].includes(d.status)).sort((a,b)=>(closeBy(a)||"9999").localeCompare(closeBy(b)||"9999")||keyD(a).localeCompare(keyD(b)));
+const until=c=>{const n=diff(today(),c);return n<0?{n:-n,l:n===-1?"day late":"days late",late:1}:n===0?{n:"Today",l:""}:{n,l:n===1?"day":"days"}};
+function countdown(){
+  const l=pendings();if(!l.length)return"";const left=l.filter(d=>!closeBy(d)).length;
+  return`<section class="g card s6 cdc">${hd("week","Closing next",`<span>${usd(sm(l,d=>d.total))} coming</span>`)}${l.map(d=>{const c=closeBy(d),u=c&&until(c);return`<button class="row cd" data-a="closeby" data-v="${d.id}"><span class="cdn ${u?.late?"late":""}">${u?`<b class="num">${u.n}</b><small>${u.l}</small>`:I("plus")}</span><span class="t">${esc(d.address||"(no address)")}<small>${c?nice(c)+(c.slice(0,4)!=today().slice(0,4)?", "+c.slice(0,4):""):"Add the expected closing date"}</small></span><b class="num">${usd(d.total)}</b></button>`}).join("")}${left&&left<l.length?`<p class="mute small" style="margin-top:8px">${left} still need${left===1?"s":""} a date.</p>`:""}</section>`;
+}
+function closeBySheet(id){
+  const d=S.deals.find(q=>String(q.id)===String(id));if(!d)return;
+  sheet("Expected closing",`<p style="margin-bottom:12px"><b>${esc(d.address)}</b><br><span class="mute">${usd(d.total)} to you</span></p><label class="f"><span>Expected closing date</span><input type="date" name="c" value="${closeBy(d)}"></label><p class="mute small" style="margin-bottom:14px">Only the planner uses this date. Mark the deal Closed with its real date once it's done.</p><button type="button" class="btn q" id="fulld" style="margin-bottom:16px">Open the full deal</button>`,f=>{setSet({["cl_"+d.id]:f.elements.c.value||null});toast(f.elements.c.value?"Closing date saved":"Date cleared")});
+  $("#fulld").onclick=()=>{closeSheet();dealSheet(id)};
+}
+/* Pace: what the last 12 months of closings paid, carried through the rest of the year. */
+function pace(y,q){
+  if(y<+today().slice(0,4)||!q.goal)return null;
+  const t=today(),end=y+"-12-31",start=y+"-01-01",closedOn=d=>d.status==="Closed"&&pd(d.close_date);
+  const yr=S.deals.filter(d=>{const c=closedOn(d);return c&&c<=t&&c>plus(t,-365)}),made=sm(yr,d=>d.total),sales=yr.filter(d=>d.type!=="Lease"),each=sales.length>=3?sm(sales,d=>d.total)/sales.length:0;
+  const len=diff(start,end)+1,gone=Math.max(0,Math.min(len,diff(start,t)+1)),left=len-gone,mo=Math.max(left/len*12,.1);
+  const need=Math.max(0,q.goal-q.closed-q.pend),land=Math.max(q.closed+q.pend,q.closed+made/365*left),more=each?Math.ceil(need/each):0;
+  return{made,each,gone,left,mo,need,land,more,per:more/mo,by:q.goal*gone/len,gap:q.closed-q.goal*gone/len};
+}
+function paceCard(y,q){
+  const p=pace(y,q);if(!p)return"";const cr=n=>n.toFixed(1).replace(/\.0$/,"");
+  const big=!p.need?`<div class="num" style="font-size:30px;font-weight:700">You're there</div><div class="mute">Closed plus pending covers the goal.</div>`:p.more?`<div class="num" style="font-size:44px;font-weight:700;line-height:1">${cr(p.per)}</div><div class="mute" style="margin-top:6px">deals a month to hit ${kd(q.goal)}</div>`:`<div class="num" style="font-size:44px;font-weight:700;line-height:1">${kd(p.need/p.mo)}</div><div class="mute" style="margin-top:6px">a month to hit ${kd(q.goal)}</div>`;
+  const ln=(l,v,c)=>`<div class="pl"><span class="mute">${l}</span><b class="num" ${c?`style="color:var(--${c})"`:""}>${v}</b></div>`;
+  return`<section class="g card s6">${hd("star","Pace to "+kd(q.goal))}${big}<div style="margin-top:14px">${p.need?ln("Still needed after pending",usd(p.need)):""}${p.more&&p.need?ln("That's about",p.more+" more deals"):""}${p.each?ln("Your average deal, last 12 months",usd(p.each)):""}${p.made?ln("At your last 12 months' pace, "+y+" ends at",usd(p.land),p.land>=q.goal?"ok":"warn"):""}${p.gone?ln(p.gap>=0?"Ahead of schedule by":"Behind schedule by",usd(Math.abs(p.gap)),p.gap>=0?"ok":"warn"):""}</div></section>`;
+}
 function vDeals(){
   const y=V.dealYear,q=dealNums(y),ys=[...new Set([YEAR,...S.deals.map(d=>+d.year)])].sort((a,b)=>b-a);
   const now=new Date(),left=y===now.getFullYear()?12-now.getMonth():y>now.getFullYear()?12:0,need=q.goal-q.closed-q.pend;
@@ -665,6 +698,7 @@ function vDeals(){
   <div class="grid"><section class="g card s5 hero" style="order:0"><div class="r1"><div style="flex:1"><div class="mute" style="font-weight:600">Take-home closed</div><div class="num" style="font-size:clamp(38px,4vw,58px);font-weight:700;margin:6px 0">${usd(q.closed)}</div><div class="mute">${q.goal?"of "+usd(q.goal)+" goal":"No income goal set for "+y}</div></div>${q.goal?ring("inc",q.closed/q.goal*100,(q.closed+q.pend)/q.goal*100,`<b class="num">${Math.round(q.closed/q.goal*100)}%</b>`):""}</div>
   <div class="two"><div><b class="num" style="font-size:25px">${usd(q.pend)}</b><div class="mute">under contract</div></div><div><b class="num" style="font-size:25px">${q.n}${q.dg?" / "+q.dg:""}</b><div class="mute">sales closed, ${q.np} pending</div></div></div>${left&&q.goal&&need>0?`<div>You need about <b>${usd(need/left)}</b> a month to get there.</div>`:""}</section>
   <section class="g card s7">${hd("year","By source","<span>closed + pending / goal</span>")}${vis.length?vis.map(r=>`<div class="src"><span>${esc(r.s.name)}</span><span class="bar"><i class="p" style="--v:${r.g?Math.min(100,(r.c+r.p)/r.g*100):100}"></i><i ${an("s"+r.s.id,r.g?r.c/r.g*100:r.c?100:0)}></i></span><span class="num">${r.c}${r.p?"+"+r.p:""}${r.g?" / "+r.g:""}</span></div>`).join(""):`<p class="empty">Nothing for ${y} yet.</p>`}</section>
+  ${paceCard(y,q)}${y>=+today().slice(0,4)?countdown():""}
   <section class="g card s12"><div class="seg" style="margin-bottom:12px">${["All",...STAT].map(f=>`<button aria-pressed="${V.filter===f}" data-a="filter" data-v="${f}">${f==="Acceptance"?"Accepted":f}</button>`).join("")}</div>${ls.length?"":`<p class="empty">No deals here.</p>`}${ls.map(d=>`<button class="row deal" data-a="deal" data-v="${d.id}"><span class="t">${esc(d.address||"(no address)")}<small>${[d.source,d.type==="Buyer"?"":d.type,keyD(d)?nice(keyD(d))+(keyD(d).slice(0,4)!=y?", "+keyD(d).slice(0,4):""):""].filter(Boolean).map(esc).join(" · ")}</small></span><span class="pill ${esc(d.status)}">${esc(d.status)}</span><b class="num" style="min-width:74px;text-align:right">${d.status==="Listed"?kd(d.list_price):usd(d.total)}</b></button>`).join("")}</section></div>`;
 }
 const num=v=>{const n=parseFloat(String(v??"").replace(/[^0-9.\-]/g,""));return isFinite(n)?n:0},r2=n=>Math.round(n*100)/100;
@@ -801,6 +835,7 @@ function settings(){
   sheet("Settings",`<label class="f"><span>Your name</span><input name="name" value="${esc(s.name)}"></label><div class="three"><label class="f"><span>Daily steps</span><input name="steps" inputmode="numeric" value="${(s.stepsGoal||1e4).toLocaleString()}"></label><label class="f"><span>Gym days, min</span><input name="g1" inputmode="numeric" value="${s.gymMin||4}"></label><label class="f"><span>Gym days, max</span><input name="g2" inputmode="numeric" value="${s.gymMax||5}"></label></div>
   <div class="f"><span>Look on this device</span><div class="seg" id="th">${[["auto","Match device"],["light","Light"],["dark","Dark"]].map(q=>`<button type="button" data-t="${q[0]}" aria-pressed="${th===q[0]}">${q[1]}</button>`).join("")}</div></div>
   <div class="sec"><h3>75 Hard</h3>${h?`<p class="mute" style="margin-bottom:12px">Day 1 ${h>today()?"is":"was"} ${nice(h)}.</p><div class="inl" style="margin-bottom:16px"><button type="button" class="btn q" id="hre">Restart today</button><button type="button" class="btn q" id="hend">Turn off</button></div>`:`<p class="mute" style="margin-bottom:12px">Turns on the six daily tasks, 128 oz of water, 10 pages and the 75-day grid. Pick Day 1 and go.</p><div class="inl" style="margin-bottom:16px"><input type="date" id="hd" value="${today()}" aria-label="Day 1"><button type="button" class="btn" id="hgo">Start 75 Hard</button></div>`}</div>
+  <div class="sec"><h3>Notifications</h3><p class="mute" id="nt" style="margin-bottom:12px">Checking…</p><div class="two" id="ntt" hidden><label class="f"><span>Morning rundown</span><input type="time" id="nam"></label><label class="f"><span>Evening check</span><input type="time" id="npm"></label></div><div class="inl" style="margin-bottom:16px;flex-wrap:wrap"><button type="button" class="btn" id="ntb" hidden>Turn on</button><button type="button" class="btn q" id="ntx" hidden>Send me one now</button></div></div>
   <div class="sec"><h3>Google Calendar</h3><p class="mute" id="gct" style="margin-bottom:12px">Checking…</p><button type="button" class="btn q" id="gcb" style="margin-bottom:16px" disabled>Connect Google Calendar</button></div>
   ${hid.length?`<div class="sec"><h3>Hidden appointments</h3><p class="mute" style="margin-bottom:12px">${hid.length} hidden from your planner.</p><button type="button" class="btn q" id="unhide" style="margin-bottom:16px">Show ${hid.length===1?"it":"them"} again</button></div>`:""}<div class="sec"><h3>Apple Health</h3><p class="mute" id="hk" style="margin-bottom:12px">Checking…</p><div id="hkout"></div><button type="button" class="btn q" id="hkb" style="margin-bottom:16px" disabled>Get my key</button></div>
   <div class="sec" style="margin-bottom:16px"><div class="inl"><span class="mute" style="flex:1;overflow-wrap:anywhere">${esc(session?.email||"")}</span><button type="button" class="btn q sm" id="out">Sign out</button></div></div>`,f=>{const g=k=>num(f.elements[k].value),a=Math.max(1,Math.min(7,g("g1")||4));setSet({name:f.elements.name.value.trim(),stepsGoal:Math.max(500,g("steps")||1e4),gymMin:a,gymMax:Math.max(a,Math.min(7,g("g2")||5))})});
@@ -808,9 +843,39 @@ function settings(){
   const go=d=>{if(!d)return;V.view="today";V.day=today();closeSheet();setSet({hard:{start:d}});scrollTo(0,0)};
   if($("#hgo"))$("#hgo").onclick=()=>go($("#hd").value);if($("#hre"))$("#hre").onclick=()=>go(today());if($("#hend"))$("#hend").onclick=()=>{closeSheet();setSet({hard:null})};
   if($("#unhide"))$("#unhide").onclick=()=>{closeSheet();setSet(Object.fromEntries(hid.map(k=>[k,{...S.set[k],h:false}])))};
-  healthKey();googleBox();
+  healthKey();googleBox();pushBox();
   let sure=false;$("#out").onclick=async()=>{await flush();if(box.length&&!sure){sure=true;$("#out").textContent="Unsaved changes. Sign out anyway?";return}
+    await pushOff();
     fetch(SB_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+session?.access_token}}).catch(()=>{});setSession(null);S=blank();box=[];LS.del("p27_cache");LS.del("p27_queue");V.loaded=false;closeSheet();render()};
+}
+/* ---------- notifications ---------- */
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const canPush=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const swReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(()=>n(new Error("The planner isn't ready yet. Close it, open it again and retry.")),8000))]);
+async function subscribe(){
+  const reg=await swReg(),{key}=await fn("planner-push",{action:"key"}),want=unb(key);let sub=await reg.pushManager.getSubscription();
+  const has=sub?.options?.applicationServerKey;if(sub&&has&&String(new Uint8Array(has))!==String(want)){await sub.unsubscribe();sub=null}
+  sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});
+  await fn("planner-push",{action:"save",sub:sub.toJSON()});LS.set("p27_push",sub.endpoint);return sub;
+}
+async function pushOff(){const e=LS.get("p27_push",null);LS.del("p27_push");if(!e)return;
+  await fn("planner-push",{action:"remove",endpoint:e}).catch(()=>{});try{await(await(await swReg()).pushManager.getSubscription())?.unsubscribe()}catch(q){}}
+/* Phones swap the address now and then, so check it once each time the planner opens. */
+async function pushKeep(){try{if(!LS.get("p27_push",null)||!canPush()||Notification.permission!=="granted")return;const s=await(await swReg()).pushManager.getSubscription();if(!s||s.endpoint!==LS.get("p27_push",null))await subscribe()}catch(e){}}
+function pushBox(){
+  const p=$("#nt"),b=$("#ntb"),x=$("#ntx"),tt=$("#ntt"),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),home=navigator.standalone||matchMedia("(display-mode:standalone)").matches;
+  if(!p)return;const say=t=>{if(p.isConnected)p.textContent=t},n={am:480,pm:1260,...S.set.ntf},v=m=>m==null?"":hhmm(m);
+  if(ios&&!home){say("On iPhone these only work from the Home Screen app. In Safari tap Share, then Add to Home Screen, and open the planner from there.");return}
+  if(!canPush()){say("This browser can't get notifications.");return}
+  if(Notification.permission==="denied"){say(ios?"Notifications are blocked. In iPhone Settings, open Notifications, find the planner and allow them.":"Notifications are blocked for this site. Allow them in your browser's site settings.");return}
+  const on=!!LS.get("p27_push",null)&&Notification.permission==="granted";
+  say(on?"On for this device. Clear a time to skip that one.":"A rundown in the morning and a check in the evening. Your weight never shows up in them.");
+  tt.hidden=!on;x.hidden=!on;b.hidden=false;b.className=on?"btn q":"btn";b.textContent=on?"Turn off here":"Turn on";
+  const a=$("#nam"),z=$("#npm");a.value=v(n.am);z.value=v(n.pm);
+  const g=e=>{const q=e.value.split(":");return e.value?+q[0]*60+ +q[1]:null};
+  a.onchange=z.onchange=()=>setSet({ntf:{am:g(a),pm:g(z)}});
+  b.onclick=async()=>{b.disabled=true;try{if(on)await pushOff();else{if(await Notification.requestPermission()!=="granted"){b.disabled=false;pushBox();return}say("Turning on…");await subscribe()}b.disabled=false;pushBox()}catch(e){b.disabled=false;say(e.message||"That didn't work. Try again.")}};
+  x.onclick=async()=>{x.disabled=true;say("Sending…");try{await fn("planner-push",{action:"test",endpoint:LS.get("p27_push",null)});say("Sent. It should pop up in a few seconds.")}catch(e){if(e.status===410)LS.del("p27_push");say(e.message)}x.disabled=false};
 }
 async function googleBox(){
   const p=$("#gct"),b=$("#gcb");let st;
@@ -848,7 +913,7 @@ const A={
   tdck(id){const t=S.items[id];saveItem({...t,done:!t.done,done_at:t.done?null:new Date().toISOString()})},
   hard(k){const d=V.day,on=hardOk(k,d),x=day(d);if(k==="water")setDay(d,on?{x_water:false,water:Math.min(x.water||0,112)}:{x_water:true,water:Math.max(x.water||0,128)});else if(k==="read")setDay(d,on?{x_read:false,pages:Math.min(x.pages||0,9)}:{x_read:true,pages:Math.max(x.pages||0,10)});else setDay(d,{["x_"+k]:!on})},
   hardgo(){const old=S.set.hard;V.day=today();setSet({hard:{start:today()}});toast("Day 1 is today. Let's go.",()=>setSet({hard:old}))},hardend(){const old=S.set.hard;setSet({hard:null});toast("Put away",()=>setSet({hard:old}))},
-  ev(v){const[i,d]=v.split("|");evSheet(i,d)},newev(v){const[d,m]=v.split("|");evSheet(null,d,+m)},weight:weightSheet,balset:balSheet,balok(){setDay(today(),{bal_ok:true});toast("Checked in. Nice work today.")},todo:todoSheet,habit:habitSheet,goal:goalSheet,habits(){const h=habits();if(!h.length){habitSheet();return}sheet("Habits",`${h.map(q=>`<button type="button" class="row" data-h="${q.id}"><span class="t"><span>${esc(q.title)}</span><small>${q.data.rep?repTxt(q.data.rep):"Every day"}</small></span>${I("r")}</button>`).join("")}<button type="button" class="btn" data-h="" style="width:100%;margin-top:14px">${I("plus")}Add a habit</button>`);$("#sheet").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const v=b.dataset.h;closeSheet();habitSheet(v||undefined)})},deal:dealSheet,settings,
+  ev(v){const[i,d]=v.split("|");evSheet(i,d)},newev(v){const[d,m]=v.split("|");evSheet(null,d,+m)},weight:weightSheet,balset:balSheet,balok(){setDay(today(),{bal_ok:true});toast("Checked in. Nice work today.")},todo:todoSheet,habit:habitSheet,goal:goalSheet,habits(){const h=habits();if(!h.length){habitSheet();return}sheet("Habits",`${h.map(q=>`<button type="button" class="row" data-h="${q.id}"><span class="t"><span>${esc(q.title)}</span><small>${q.data.rep?repTxt(q.data.rep):"Every day"}</small></span>${I("r")}</button>`).join("")}<button type="button" class="btn" data-h="" style="width:100%;margin-top:14px">${I("plus")}Add a habit</button>`);$("#sheet").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const v=b.dataset.h;closeSheet();habitSheet(v||undefined)})},deal:dealSheet,closeby:closeBySheet,settings,
   filter(v){V.filter=v;render()},
   sort(){const el=$("#dump"),ls=el.value.split("\n").map(s=>s.replace(/^[\s\-•*]+/,"").trim()).filter(Boolean);if(!ls.length){el.focus();return}const txt=el.value,ad=ls.map(l=>add(parse(l,today(),true),true));el.value="";
     const c=k=>ad.filter(a=>a.kind===k).length,p=[[c("event"),S.gc.on?"on Google Calendar":"on the calendar"],[c("todo"),c("todo")===1?"to-do":"to-dos"],[c("habit"),c("habit")===1?"habit":"habits"]].filter(q=>q[0]).map(q=>q.join(" "));render();toast("Sorted: "+p.join(", "),()=>{ad.forEach(undoAdd);render();$("#dump")&&($("#dump").value=txt)})}
@@ -894,6 +959,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(today(
 addEventListener("online",()=>load());addEventListener("offline",drawSync);
 let rw=innerWidth<=760;addEventListener("resize",()=>{const n=innerWidth<=760;if(n!==rw){rw=n;render()}});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(session)setTimeout(pushKeep,4000);
 render();load();gFinish();
 </script>
 </body>
